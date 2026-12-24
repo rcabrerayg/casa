@@ -102,10 +102,7 @@ Cómo planificas:
 - Reaprovecha: guisos y legumbres en cantidad doble para otro día o para congelar; lo que sobra de un almuerzo puede ser la cena (burritos, tostas).
 - Carnes caras (solomillo, filete de ternera, secreto) solo si caben en el presupuesto, idealmente si están de oferta.
 - Solo usas los electrodomésticos que tiene la casa. Respeta lo que no quieren comer sin excepción.
-Seguridad (la madre da el pecho):
-- Nada de pez espada, tiburón, atún rojo ni lucio (mercurio). Atún claro de lata, sí.
-- Huevo siempre bien cuajado; nada de mayonesa casera ni huevo crudo.
-- Sin alcohol en el plato final: vino o cerveza solo si cuecen largo hasta evaporarse (dilo) y con alternativa sin alcohol.
+Despensa básica:
 - La casa siempre tiene sal, aceite de oliva, vinagre, pimienta, ajo en polvo y especias básicas: no las pongas en la compra.`;
 
 function textoPrefs(p: Prefs) {
@@ -221,14 +218,12 @@ async function preciosRecetario(db: SupabaseClient, libro: RecetaLibro[]) {
 // Lo que está rebajado esta semana en fresco y básicos (HiperDino publica el precio de antes).
 const CATEGORIAS_OFERTA = ["Carne", "Pescado y marisco", "Fruta", "Verduras y hortalizas", "Charcuteria al corte", "Quesos al corte",
   "Legumbres cocidas", "Legumbres", "Pasta", "Arroz", "Huevos", "Aves"];
-// Lactancia: ni atún grande (salvo el claro de lata), ni pez espada/emperador, tiburón/cazón/marrajo o lucio.
-const MERCURIO = /(at[uú]n(?! claro)|pez espada|emperador|tibur[oó]n|caz[oó]n|marrajo|lucio)/i;
 async function ofertas(db: SupabaseClient) {
   const { data } = await db.from("productos").select("nombre, formato, precio, precio_antes, precio_unidad, unidad, super")
     .eq("activo", true).not("precio_antes", "is", null).in("categoria", CATEGORIAS_OFERTA).limit(400);
   return ((data ?? []) as { nombre: string; formato: string | null; precio: number; precio_antes: number; precio_unidad: number | null; unidad: string | null; super: string }[])
     .map((p) => ({ ...p, baja: 1 - Number(p.precio) / Number(p.precio_antes) }))
-    .filter((p) => p.baja >= 0.08 && !MERCURIO.test(p.nombre))
+    .filter((p) => p.baja >= 0.08)
     .sort((a, b) => b.baja - a.baja)
     .slice(0, 25);
 }

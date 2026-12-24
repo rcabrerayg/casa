@@ -1,8 +1,6 @@
 """Recetario de la casa: platos caseros con técnica de cocinero, baratos y no genéricos.
 
-Texto propio (no copiado de ninguna web). Cantidades para 2. Respeta la lactancia:
-sin pez espada, tiburón, atún rojo ni lucio; huevo siempre bien cuajado; el alcohol que
-aparece se cuece hasta evaporarse y siempre hay alternativa sin él.
+Texto propio (no copiado de ninguna web). Cantidades para 2.
 
 Uso: python3 scripts/recetario.py > supabase/migrations/<ts>_recetario_datos.sql
 """
@@ -35,7 +33,7 @@ r("secreto-pimienta", "Secreto ibérico con salsa de pimienta y arroz blanco", "
    "En la misma sartén, a fuego medio, pocha la chalota picada con la mantequilla 2 minutos y añade la pimienta 30 segundos para que suelte aroma.",
    "Desglasa con el brandy (o directamente con el caldo) rascando el fondo: ese tostado pegado es la salsa. Deja hervir 2-3 minutos hasta que no huela a alcohol, añade el caldo y reduce a la mitad.",
    "Echa la nata, cuece 3-4 minutos hasta que napa la cuchara y ajusta de sal. Filetea el secreto en tiras al bies, echa su jugo del reposo a la salsa y sirve con el arroz."],
-  "El reposo y el jugo que suelta van a la salsa: no lo tires. Si queréis cero alcohol por la lactancia, sustituye el brandy por caldo con unas gotas de salsa Perrins.",
+  "El reposo y el jugo que suelta van a la salsa: no lo tires. Si queréis cero alcohol, sustituye el brandy por caldo con unas gotas de salsa Perrins.",
   "Mejor recién hecho; la salsa aguanta 2 días en la nevera.", coste="medio")
 
 r("solomillo-cerveza", "Solomillo de cerdo a la cerveza con cebolla confitada y patatas panaderas", "española", "almuerzo", 50, HORNO,
@@ -101,7 +99,7 @@ r("garbanzos-espinacas", "Garbanzos con espinacas a la sevillana", "española", 
    "En el mismo aceite, saltea las espinacas hasta que se marchiten y pierdan el agua.",
    "Echa los garbanzos lavados, la majada y el resto del caldo. Cuece 10 minutos a fuego suave, hasta que el caldo espese.",
    "Ajusta de sal y deja reposar 5 minutos antes de servir."],
-  "La majada de pan frito, ajo y comino es lo que convierte cuatro ingredientes en un plato andaluz de verdad. Espinacas y garbanzos dan hierro, que viene bien en la lactancia.",
+  "La majada de pan frito, ajo y comino es lo que convierte cuatro ingredientes en un plato andaluz de verdad. Y espinacas y garbanzos dan hierro.",
   "3 días en nevera; se congela.", sobras=True, congela=True)
 
 r("pollo-ajillo", "Pollo al ajillo con patatas a lo pobre", "española", "almuerzo", 45, VITRO,
@@ -186,7 +184,7 @@ r("caballa-horno", "Caballa al horno con patatas, pimiento y limón", "española
    "Seca los lomos de caballa, sálalos y colócalos sobre las patatas con la piel hacia arriba. Unos cortes en la piel evitan que se encoja.",
    "Hornea 8-10 minutos, solo hasta que la carne se separe en lascas.",
    "Al sacar, riega con el ajillo y sirve con el resto del limón."],
-  "La caballa es pescado azul con omega 3 y poco mercurio: ideal en la lactancia y de las más baratas.",
+  "La caballa es pescado azul con omega 3, y de los más baratos.",
   "Mejor al momento; lo que sobre, desmigado, sirve para unas tostas.")
 
 r("arroz-meloso-setas", "Arroz meloso de pollo y setas", "española", "almuerzo", 45, VITRO,
@@ -420,7 +418,7 @@ r("shakshuka", "Shakshuka con pan y queso fresco", "oriente medio", "almuerzo", 
    "Queso feta o fresco", "Pan"],
   ["Pocha la cebolla y los pimientos en tiras 12 minutos, hasta que estén blandos.",
    "Añade el ajo y las especias 30 segundos, luego el tomate. Cuece 10 minutos hasta que espese.",
-   "Haz 4 huecos y casca un huevo en cada uno. Tapa y cocina a fuego suave 8-10 minutos, hasta que la clara y también la yema estén cuajadas (por la lactancia, mejor bien hechas).",
+   "Haz 4 huecos y casca un huevo en cada uno. Tapa y cocina a fuego suave 8-10 minutos, hasta que cuaje la clara; la yema, como más os guste.",
    "Desmigaja el queso por encima y sirve en la sartén, con pan para mojar."],
   "Tapa y fuego suave: el huevo se hace al vapor sin que la salsa se queme.",
   "La salsa se puede dejar hecha y congelar.", congela=True)
@@ -534,7 +532,7 @@ r("sandwich-club", "Sándwich club de pollo", "americana", "cena", 15, VITRO,
    "Tuesta el pan.",
    "Monta en dos pisos: pan, mayonesa, lechuga, tomate, pollo; pan, bacon, lechuga; pan.",
    "Pincha con palillos y corta en diagonal."],
-  "Mayonesa de bote: la casera lleva huevo crudo, mejor evitarla mientras Rut da el pecho.",
+  "Con mayonesa casera recién hecha gana mucho; la de bote también vale.",
   "Al momento.")
 
 r("tostas-champi-jamon", "Tostas de champiñones al ajillo con jamón", "española", "cena", 15, VITRO,
@@ -562,7 +560,7 @@ r("tortilla-patatas", "Tortilla de patatas bien cuajada", "española", "cena", 4
   ["Corta las patatas en láminas finas e irregulares y la cebolla en juliana. Confítalas en abundante aceite a fuego medio-bajo 20 minutos: tienen que quedar tiernas, no fritas.",
    "Escúrrelas muy bien y mézclalas con los huevos batidos y sal. Deja reposar 5 minutos: la patata absorbe el huevo.",
    "Sartén con una cucharada de aceite a fuego medio: echa la mezcla, 4 minutos moviendo la sartén.",
-   "Dale la vuelta con un plato y cocina 3-4 minutos más, hasta que esté cuajada por dentro (por la lactancia, mejor sin centro líquido)."],
+   "Dale la vuelta con un plato y cocina 3-4 minutos más, hasta que esté cuajada por dentro, o un poco menos si os gusta jugosa."],
   "El reposo de la patata en el huevo es lo que la hace jugosa aunque esté bien cuajada.",
   "2 días en nevera; fría, en bocadillo, es otra cena.", sobras=True)
 
@@ -573,7 +571,7 @@ r("ensalada-garbanzos", "Ensalada de garbanzos con atún claro, pimiento y huevo
    "Lava los garbanzos. Pica la cebolla fina y deja que repose en el vinagre 5 minutos: pierde el picor.",
    "Mezcla garbanzos, pimiento en tiras, atún escurrido y aceitunas.",
    "Aliña con la cebolla y su vinagre, aceite y sal. Pon encima los huevos en cuartos."],
-  "Atún claro de lata, sí; atún rojo, no, durante la lactancia.",
+  "Con un buen atún en aceite, el propio aceite sirve para el aliño.",
   "2 días en nevera (sin aliñar).")
 
 r("wrap-cesar", "Wraps de pollo César con salsa de yogur", "americana", "cena", 20, AIRE,
@@ -583,7 +581,7 @@ r("wrap-cesar", "Wraps de pollo César con salsa de yogur", "americana", "cena",
    "Salsa: yogur, mostaza, las anchoas machacadas, parmesano rallado, limón y pimienta.",
    "Mezcla la lechuga picada con la salsa.",
    "Rellena las tortillas con lechuga, pollo, picatostes y más parmesano, y enrolla."],
-  "Salsa César con yogur en vez de huevo crudo: igual de sabrosa y segura en la lactancia.",
+  "Salsa César con yogur en vez de huevo: igual de sabrosa y más ligera.",
   "Al momento.")
 
 r("croque-monsieur", "Croque monsieur", "francesa", "cena", 20, HORNO,
