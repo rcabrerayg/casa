@@ -16,8 +16,8 @@ export const IcoPanal = () => (
 export const IcoLuna = () => (
   <svg {...base} width={26} height={26}><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>
 )
-export const IcoGota = () => (
-  <svg {...base} width={26} height={26}><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" /></svg>
+export const IcoBalanza = () => (
+  <svg {...base} width={26} height={26}><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 11a4 4 0 0 1 8 0zM12 11l1.5-2" /></svg>
 )
 export const IcoFlecha = () => (
   <svg {...base} width={18} height={18} strokeWidth={1.4} className="flecha"><path d="M9 6l6 6-6 6" /></svg>

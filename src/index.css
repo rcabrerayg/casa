@@ -181,13 +181,6 @@ a { color: var(--tinta); }
 .accion.principal { background: var(--senal); border-color: var(--senal); color: var(--sobre-senal); }
 .accion.principal small { color: inherit; opacity: .75; }
 
-.en-curso { background: var(--senal); color: #181818; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 4px; }
-.en-curso .ceja { color: #181818; }
-.en-curso .reloj { color: #181818; }
-.en-curso .boton { background: rgba(255, 255, 255, .55); color: #181818; border-color: transparent; flex-direction: column; gap: 0; min-height: 64px; }
-.en-curso .boton.oscuro { background: #181818; color: #F2F2F0; border-color: #181818; }
-.en-curso .boton small { font-size: 13px; font-weight: 400; opacity: .75; }
-
 .animo { display: flex; flex-direction: column; gap: 2px; }
 .animo p { margin: 0; font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1.3; color: var(--tinta-2); }
 .animo .enlace { color: var(--acento); text-decoration: none; padding: 4px 0; }
@@ -198,7 +191,9 @@ a { color: var(--tinta); }
 .registro .t { width: 46px; flex-shrink: 0; font-family: var(--display); font-size: 15px; color: var(--tinta-3); font-variant-numeric: tabular-nums; }
 .registro .p { width: 7px; height: 7px; flex-shrink: 0; }
 .editor { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 0 14px 60px; }
-.editor .nota { flex-basis: 100%; }
+.editor .nota, .editor .paso-ml { flex-basis: 100%; }
+.editor .paso-ml .valor { min-height: 64px; min-width: 0; }
+.editor .paso-ml > button { width: 52px; }
 .hora-editor { min-height: 44px; padding: 0 12px; font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--tinta); background: var(--superficie-2, transparent); border: 1px solid var(--linea); border-radius: 12px; color-scheme: inherit; }
 
 /* Panel inferior */

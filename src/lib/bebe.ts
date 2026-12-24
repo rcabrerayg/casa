@@ -26,7 +26,7 @@ type Op = { k: string } & (
   | { op: 'update'; id: string; patch: Cambio }
 )
 
-export type Cambio = Partial<Pick<BabyEvent, 'at' | 'ended_at'>>
+export type Cambio = Partial<Pick<BabyEvent, 'at' | 'ended_at' | 'ml'>>
 
 // Cola de cambios pendientes de subir. Solo se AÑADE al final y cada operación
 // se quita por su clave al confirmarse: así nada se pierde aunque se apunte
@@ -68,12 +68,17 @@ function guardar(ops: Op[]) {
   }
 }
 
+// Lo ya subido que aún no ha vuelto en una carga: se sigue pintando para que la pantalla
+// no enseñe el dato viejo mientras tanto.
+let confirmadas: { op: Op; en: number }[] = []
+const alSubir = new Set<() => void>()
+
 export const nPendientes = () => leer().length
 
 /** Lo del servidor con lo pendiente aplicado encima, en orden. */
 export function conPendientes(servidor: BabyEvent[]): BabyEvent[] {
   const filas = new Map(servidor.map((e) => [e.id, e]))
-  for (const o of leer()) {
+  for (const o of [...confirmadas.map((c) => c.op), ...leer()]) {
     if (o.op === 'insert') filas.set(o.row.id, { ...(filas.get(o.row.id) ?? {}), ...o.row })
     else if (o.op === 'delete') filas.delete(o.id)
     else {
@@ -90,6 +95,7 @@ export async function vaciarCola(): Promise<number> {
   if (!navigator.onLine) return leer().length
   if (vaciando) return 0 // ya hay una subida en marcha y recogerá lo nuevo
   vaciando = true
+  let subidas = 0
   try {
     for (;;) {
       const o = leer()[0]
@@ -101,10 +107,13 @@ export async function vaciarCola(): Promise<number> {
             ? await supabase.from('baby_events').delete().eq('id', o.id)
             : await supabase.from('baby_events').update(o.patch).eq('id', o.id)
       if (error) return leer().length
+      confirmadas.push({ op: o, en: performance.now() })
       guardar(leer().filter((x) => x.k !== o.k))
+      subidas++
     }
   } finally {
     vaciando = false
+    if (subidas) alSubir.forEach((f) => f())
   }
 }
 
@@ -152,6 +161,7 @@ export async function cargar(personId: string, desdeHoras = 72): Promise<BabyEve
       return []
     }
   }
+  const inicio = performance.now()
   const desde = new Date(Date.now() - desdeHoras * 3600_000).toISOString()
   const { data, error } = await supabase
     .from('baby_events')
@@ -160,6 +170,7 @@ export async function cargar(personId: string, desdeHoras = 72): Promise<BabyEve
     .gte('at', desde)
     .order('at', { ascending: false })
   if (error || !data) return copia()
+  confirmadas = confirmadas.filter((c) => c.en > inicio)
   try {
     localStorage.setItem(clave, JSON.stringify(data))
   } catch {
@@ -173,7 +184,9 @@ export function escuchar(personId: string, alCambiar: () => void, canalNombre = 
     .channel(`bebe-${personId}-${canalNombre}-${crypto.randomUUID()}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'baby_events', filter: `person_id=eq.${personId}` }, alCambiar)
     .subscribe()
+  alSubir.add(alCambiar)
   return () => {
+    alSubir.delete(alCambiar)
     void supabase.removeChannel(canal)
   }
 }
@@ -204,21 +217,7 @@ export function minutos(desde: string, hasta: string | number) {
   return Math.max(0, Math.round((fin - new Date(desde).getTime()) / 60000))
 }
 
-export function cronometro(desde: string, ahora: number) {
-  const s = Math.max(0, Math.floor((ahora - new Date(desde).getTime()) / 1000))
-  const m = Math.floor(s / 60)
-  return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
-}
-
-/** Toma de pecho empezada y sin terminar (máximo 90 min: después se da por olvidada). */
-export function enCurso(e: BabyEvent | undefined, ahora: number) {
-  return !!e && esPecho(e) && !e.ended_at && ahora - new Date(e.at).getTime() < 90 * 60000
-}
-
-export const esPecho = (e: BabyEvent) => e.kind === 'toma' && (e.side === 'izq' || e.side === 'dcho')
-
 const nombreMetodo: Record<Metodo, string> = { jeringa: 'jeringa y dedo', biberon: 'biberón', vasito: 'vasito' }
-export const textoMetodo = (m: Metodo) => nombreMetodo[m]
 
 export const kilos = (g: number) => (g / 1000).toLocaleString('es-ES', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' kg'
 
@@ -241,7 +240,7 @@ export function etiqueta(e: BabyEvent) {
     return `Sacaleches · ${lado}${e.ml ? ` · ${e.ml} ml` : ''}`
   }
   if (e.kind === 'toma') {
-    if (e.side === 'bib') return `Fórmula · ${e.ml ?? '?'} ml`
+    if (e.side === 'bib') return `Biberón · ${e.ml ?? '?'} ml`
     if (e.side === 'extraida') return `Leche de mamá · ${e.ml ?? '?'} ml${e.metodo ? ` · ${nombreMetodo[e.metodo]}` : ''}`
     const lado = e.side === 'izq' ? 'Pecho izquierdo' : 'Pecho derecho'
     return e.ended_at ? `${lado} · ${minutos(e.at, e.ended_at)} min` : lado
@@ -260,17 +259,8 @@ export function proxima(tomas: BabyEvent[], ahora: number) {
   return new Date(t[0] + media).toISOString()
 }
 
-/** Minutos sin sacaleches a partir de los que conviene recordarlo (3 h 30). */
-export const SACAR_CADA_MIN = 210
-
 /** Texto corto de la última toma para tarjetas: «leche de mamá, 20 ml». */
 export function queFue(e: BabyEvent) {
   const t = etiqueta(e).split(' · ').slice(0, 2).join(', ')
   return t.charAt(0).toLowerCase() + t.slice(1)
-}
-
-/** Cada cuántos minutos toca sacaleches según los ajustes de la casa (por defecto 3 h 30). */
-export async function cadaSaca(householdId: string): Promise<number> {
-  const { data } = await supabase.from('households').select('saca_cada_min').eq('id', householdId).maybeSingle()
-  return Number(data?.saca_cada_min) || SACAR_CADA_MIN
 }
