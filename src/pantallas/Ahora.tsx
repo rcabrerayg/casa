@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Member } from '../lib/supabase'
 import {
-  TZ, cargar, conPendientes, edad, escuchar, hace, hora, proxima, queFue, vaciarCola,
+  TZ, cargar, conPendientes, dia, edad, escuchar, hace, hora, proxima, queFue, vaciarCola,
   type BabyEvent, type Person,
 } from '../lib/bebe'
 import { mensajes } from '../lib/animo'
+import { cuandoCita, paraAhora, previstas, useCrece } from '../lib/crece'
 import { lunesDeEstaSemana, menusVigentes, sinCocinar, sinConfirmar, type Menu, type Plato } from '../lib/semana'
 import { PreguntaComida, type Pendiente } from './Comimos'
 import { cargarLista, escucharLista, NOMBRE, repartir, type Linea } from '../lib/super'
@@ -18,7 +19,7 @@ type Props = {
   bebe: Person
   mama: string
   onAjustes: () => void
-  onBebe: (p: Panel | null) => void
+  onBebe: (p: Panel | 'crece' | null) => void
   onComida: (v: VistaComida, foco?: { dia: number; momento: 'almuerzo' | 'cena' }) => void
 }
 
@@ -51,6 +52,8 @@ export default function Ahora({ member, bebe, mama, onAjustes, onBebe, onComida 
   const [recien, setRecien] = useState<Pendiente | null>(null)
   const [compra, setCompra] = useState<Linea[]>([])
   const c = cabecera(ahora)
+  const crece = useCrece(bebe)
+  const cita = paraAhora(previstas(bebe.birth_at ? dia(bebe.birth_at) : null, crece.citas))
   const momento = c.hora < 16 ? 'almuerzo' : 'cena'
 
   const cargarBebe = useCallback(async () => {
@@ -160,6 +163,17 @@ export default function Ahora({ member, bebe, mama, onAjustes, onBebe, onComida 
           <button className="boton secundario grande" onClick={() => onBebe('panal')}>Pañal</button>
         </div>
       </section>
+
+      {cita && (
+        <button className="tarjeta con-flecha" onClick={() => onBebe('crece')}>
+          <span className="cuadro" aria-hidden="true" />
+          <span className="cuerpo">
+            <span style={{ fontWeight: 500 }}>{cita.titulo}</span>
+            <span className="detalle">{cuandoCita(cita)}{cita.cita ? '' : ' · toca pedir cita'}</span>
+          </span>
+          <IcoFlecha />
+        </button>
+      )}
 
       {animo && <p className="animo-frase">{animo.texto}</p>}
 

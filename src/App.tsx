@@ -22,7 +22,7 @@ export default function App() {
   const [seccion, setSeccion] = useState<Seccion>('ahora')
   const [ajustes, setAjustes] = useState(false)
   // Lo que pide «Ahora» al saltar a otra sección: abrir un panel de Darío o un apartado de Comida.
-  const [panel, setPanel] = useState<Panel | null>(null)
+  const [panel, setPanel] = useState<Panel | 'crece' | null>(null)
   const [vistaComida, setVistaComida] = useState<VistaComida | null>(null)
   // Plato que «Ahora» pide abrir en el menú (con su receta).
   const [focoPlato, setFocoPlato] = useState<{ dia: number; momento: 'almuerzo' | 'cena' } | null>(null)
@@ -36,6 +36,8 @@ export default function App() {
   }, [])
 
   const userId = session?.user.id
+  // Al volver a la app la sesión se renueva: solo se recarga todo si cambia la persona, no el token.
+  const sinSaber = session === undefined
   const cargarCasa = useCallback(async () => {
     if (!userId) return setCasa(null)
     const { data: member } = await supabase
@@ -52,10 +54,10 @@ export default function App() {
   }, [userId])
 
   useEffect(() => {
-    if (session === undefined) return
+    if (sinSaber) return
     setCasa(undefined)
     void cargarCasa()
-  }, [session, cargarCasa])
+  }, [sinSaber, cargarCasa])
 
   // Al cambiar de sección, arriba del todo.
   useEffect(() => {

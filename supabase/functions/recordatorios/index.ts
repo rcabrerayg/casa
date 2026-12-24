@@ -54,14 +54,14 @@ Deno.serve(async (req) => {
   const deNoche = horaLocal(ahora) < 7;
   const [{ data: casas, error: e1 }, { data: miembros, error: e2 }, { data: bebes, error: e3 }] = await Promise.all([
     db.from("households").select("id, toma_cada_min, saca_cada_min"),
-    db.from("members").select("user_id, household_id, display_name, rol, aviso_tomas, aviso_saca, aviso_noche, aviso_comidas"),
+    db.from("members").select("user_id, household_id, display_name, rol, aviso_tomas, aviso_saca, aviso_noche, aviso_comidas, aviso_citas"),
     db.from("people").select("id, household_id, name").eq("kind", "bebe"),
   ]);
 
   let enviados = 0;
   const errores: string[] = [e1, e2, e3].filter(Boolean).map((e) => e!.message);
 
-  async function avisar(userId: string, tipo: "toma" | "saca" | "comida", refId: string, title: string, body: string) {
+  async function avisar(userId: string, tipo: "toma" | "saca" | "comida" | "cita", refId: string, title: string, body: string) {
     // Primero se reserva el aviso: si ya existía, no se manda otra vez.
     const { data: nuevo, error } = await db
       .from("avisos_enviados")
@@ -151,6 +151,22 @@ Deno.serve(async (req) => {
       for (const p of (miembros ?? []).filter((x) => x.household_id === m.household_id && x.aviso_comidas !== false)) {
         await avisar(p.user_id, "comida", ref, `¿Qué tal ${momento === "almuerzo" ? "el almuerzo" : "la cena"}?`,
           `¿Comisteis ${plato.titulo}? Cuéntalo con un toque: así el menú aprende lo que os gusta y la lista cuadra.`);
+      }
+    }
+  }
+
+  // Citas: un único aviso la tarde anterior, de 18:00 a 21:59. Si se cambia de día u hora, cuenta como otra.
+  if (hora >= 18 && hora < 22) {
+    const manana = new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(ahora)}T12:00:00Z`);
+    manana.setUTCDate(manana.getUTCDate() + 1);
+    const { data: citas, error } = await db.from("citas").select("id, household_id, titulo, fecha, hora, nota")
+      .eq("fecha", manana.toISOString().slice(0, 10)).eq("hecha", false);
+    if (error) errores.push(error.message);
+    for (const c of citas ?? []) {
+      const ref = await uuidDe(`${c.id}-${c.fecha}-${c.hora ?? ""}`);
+      const cuerpo = [c.hora ? `A las ${c.hora.slice(0, 5)}` : "", c.nota ?? ""].filter(Boolean).join(" · ");
+      for (const p of (miembros ?? []).filter((x) => x.household_id === c.household_id && x.aviso_citas !== false)) {
+        await avisar(p.user_id, "cita", ref, `Mañana: ${c.titulo}`, cuerpo || "No tiene hora apuntada.");
       }
     }
   }
