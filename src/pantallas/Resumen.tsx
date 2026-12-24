@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { cargar, conPendientes, cuando, dia, edad, escuchar, kilos, minutos, type BabyEvent, type Person } from '../lib/bebe'
+import { cuandoCita, HITOS, previstas, type Crece } from '../lib/crece'
 
 type Fila = {
   dia: string
@@ -60,8 +61,9 @@ const sinApuntes = (f: Fila) => !f.tomas && !f.pipis && !f.cacas && !f.extraccio
 
 const fecha = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`
 
-function texto(bebe: Person, filas: Fila[], ultimaCaca: BabyEvent | undefined, ahora: number) {
+function texto(bebe: Person, dudas: string[], filas: Fila[], ultimaCaca: BabyEvent | undefined, ahora: number) {
   const l = [`${bebe.name}${bebe.birth_at ? ` · ${edad(bebe.birth_at, ahora)}` : ''}`]
+  if (dudas.length) l.push(`Para comentar: ${dudas.join('; ')}`)
   if (ultimaCaca) l.push(`Última caca: ${cuando(ultimaCaca.at, ahora)}`)
   for (const f of filas) {
     if (sinApuntes(f)) {
@@ -83,7 +85,7 @@ function texto(bebe: Person, filas: Fila[], ultimaCaca: BabyEvent | undefined, a
   return l.join('\n')
 }
 
-export default function Resumen({ bebe }: { bebe: Person }) {
+export default function Resumen({ bebe, crece }: { bebe: Person; crece: Crece }) {
   const [eventos, setEventos] = useState<BabyEvent[]>([])
   const [copiado, setCopiado] = useState('')
   const ahora = Date.now()
@@ -96,11 +98,16 @@ export default function Resumen({ bebe }: { bebe: Person }) {
   }, [bebe.id, bebe.birth_at])
 
   const filas = porDia(eventos)
+  const dudas = crece.marcas.filter((m) => m.comentar).flatMap((m) => {
+    const x = HITOS.get(m.clave)
+    return x ? [`${x.t}${m.visto_el ? '' : ' (aún no lo hemos visto)'}`] : []
+  })
+  const cita = previstas(bebe.birth_at ? dia(bebe.birth_at) : null, crece.citas).find((p) => p.cita && !p.pasada)
   const ultimaCaca = eventos.find((e) => e.kind === 'panal' && e.panal !== 'pipi')
   const pesos = eventos.filter((e) => e.kind === 'peso')
 
   async function compartir() {
-    const t = texto(bebe, filas, ultimaCaca, ahora)
+    const t = texto(bebe, dudas, filas, ultimaCaca, ahora)
     try {
       if (navigator.share) await navigator.share({ title: `Resumen de ${bebe.name}`, text: t })
       else {
@@ -114,6 +121,13 @@ export default function Resumen({ bebe }: { bebe: Person }) {
 
   return (
     <>
+      {cita && <p className="aviso"><b>{cita.titulo}</b><br />{cuandoCita(cita)}</p>}
+      {dudas.length > 0 && (
+        <section className="bloque" aria-labelledby="dudas">
+          <h2 id="dudas" className="ceja">Para comentar</h2>
+          <ul className="dudas">{dudas.map((d) => <li key={d}>{d}</li>)}</ul>
+        </section>
+      )}
       <section className="datos-clave">
         <div>
           <span className="ceja">Última caca</span>

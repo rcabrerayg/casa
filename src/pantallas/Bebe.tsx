@@ -10,9 +10,11 @@ import { mensajes } from '../lib/animo'
 import Hoja from '../componentes/Hoja'
 import { IcoBalanza, IcoBiberon, IcoLuna, IcoPanal } from '../componentes/Iconos'
 import Resumen from './Resumen'
+import Crece from './Crece'
+import { useCrece } from '../lib/crece'
 
 export type Panel = 'comer' | 'panal' | 'sueno' | 'peso'
-type Props = { member: Member; bebe: Person; mama: string; panelInicial?: Panel | null; onPanelAbierto?: () => void }
+type Props = { member: Member; bebe: Person; mama: string; panelInicial?: Panel | 'crece' | null; onPanelAbierto?: () => void }
 
 const ML_BIBERON = 'casa.ml.formula'
 const leer = (k: string) => {
@@ -92,8 +94,9 @@ export default function Bebe({ member, bebe, mama, panelInicial, onPanelAbierto 
   const [servidor, setServidor] = useState<BabyEvent[]>([])
   const [cargado, setCargado] = useState(false)
   const [ver, setVer] = useState(0)
+  const crece = useCrece(bebe)
   const [ahora, setAhora] = useState(Date.now())
-  const [vista, setVista] = useState<'hoy' | 'pediatra'>('hoy')
+  const [vista, setVista] = useState<'hoy' | 'crece' | 'pediatra'>('hoy')
   const [panel, setPanel] = useState<Panel | null>(null)
   const [mlElegido, setMlElegido] = useState<number | null>(null)
   const [aviso, setAviso] = useState<BabyEvent | null>(null)
@@ -106,8 +109,11 @@ export default function Bebe({ member, bebe, mama, panelInicial, onPanelAbierto 
   // Si venimos de «Ahora» con un panel pedido, se abre.
   useEffect(() => {
     if (!panelInicial) return
-    setVista('hoy')
-    setPanel(panelInicial)
+    if (panelInicial === 'crece') setVista('crece')
+    else {
+      setVista('hoy')
+      setPanel(panelInicial)
+    }
     onPanelAbierto?.()
   }, [panelInicial, onPanelAbierto])
 
@@ -235,17 +241,20 @@ export default function Bebe({ member, bebe, mama, panelInicial, onPanelAbierto 
 
   return (
     <main className="pantalla" style={aviso ? { paddingBottom: 170 } : undefined}>
-      <div className="cabecera">
+      <div className="cabecera apilada">
         <p className="ceja">{bebe.name}{bebe.birth_at ? ` · ${edad(bebe.birth_at, ahora)}` : ''}</p>
-        <div className="segmentado ajustado" role="tablist" aria-label="Qué ver">
+        <div className="segmentado" role="tablist" aria-label="Qué ver">
           <button role="tab" aria-selected={vista === 'hoy'} onClick={() => setVista('hoy')}>Hoy</button>
-          <button role="tab" aria-selected={vista === 'pediatra'} onClick={() => setVista('pediatra')}>Para el pediatra</button>
+          <button role="tab" aria-selected={vista === 'crece'} onClick={() => setVista('crece')}>Crece</button>
+          <button role="tab" aria-selected={vista === 'pediatra'} onClick={() => setVista('pediatra')}>Pediatra</button>
         </div>
       </div>
-      {sinRed && <p className="sin-red" role="status">Sin conexión · se guarda en el móvil y se sube solo</p>}
+      {sinRed && vista !== 'crece' && <p className="sin-red" role="status">Sin conexión · se guarda en el móvil y se sube solo</p>}
 
-      {vista === 'pediatra' ? (
-        <Resumen bebe={bebe} />
+      {vista === 'crece' ? (
+        <Crece bebe={bebe} datos={crece} />
+      ) : vista === 'pediatra' ? (
+        <Resumen bebe={bebe} crece={crece} />
       ) : (
         <>
           <section className="estado-bebe" aria-label="Última toma">
@@ -427,7 +436,7 @@ export default function Bebe({ member, bebe, mama, panelInicial, onPanelAbierto 
         </Hoja>
       )}
 
-      {aviso && (
+      {aviso && vista === 'hoy' && (
         <div className="hecho" role="status">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="check" aria-hidden="true">

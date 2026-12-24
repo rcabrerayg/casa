@@ -242,6 +242,38 @@ a { color: var(--tinta); }
 .pie-nav button { background: none; border: none; min-height: 60px; padding: 6px 0 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--tinta-3); font-size: 13px; font-weight: 500; cursor: pointer; }
 .pie-nav button[aria-current="page"] { color: var(--tinta); font-weight: 600; }
 
+/* ——— Crece ——— */
+.seccion-crece { margin-top: 14px; }
+.cabecera.apilada { flex-direction: column; align-items: stretch; }
+.enlace-senal { color: var(--acento); font-size: 15px; font-weight: 500; margin-top: 4px; }
+.tira { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px; scrollbar-width: none; }
+.tira::-webkit-scrollbar { display: none; }
+.tira .chip { flex-shrink: 0; white-space: nowrap; }
+.hoja .tira { margin: 0 -18px; padding: 2px 18px; }
+.titulo-etapa { margin: 6px 0 0; font-family: var(--display); font-size: 24px; font-weight: 500; letter-spacing: -.02em; }
+.grupo-hitos { display: flex; flex-direction: column; }
+.grupo-hitos h4 { margin: 10px 0 4px; font-size: 14px; font-weight: 500; color: var(--tinta-3); }
+.hito { display: flex; align-items: stretch; border-top: 1px solid var(--linea); }
+.hito-marca { flex: 1; min-width: 0; min-height: 52px; display: flex; gap: 14px; align-items: center; padding: 10px 0; border: none; background: none; text-align: left; font-size: 16px; line-height: 1.35; cursor: pointer; }
+.hito-marca small { display: block; font-size: 14px; color: var(--tinta-3); }
+.hito-marca .para-pediatra { color: var(--acento); }
+.hito .caja { width: 24px; height: 24px; flex-shrink: 0; border: 1.5px solid var(--tinta-3); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.hito.visto .caja { background: var(--senal); border-color: var(--senal); color: var(--sobre-senal); }
+.hito-mas { width: 48px; margin-right: -14px; flex-shrink: 0; border: none; background: none; color: var(--tinta-3); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.lista-citas { display: flex; flex-direction: column; }
+.lista-citas .nota { margin-top: 10px; }
+.fila-cita { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; min-height: 52px; border: none; border-top: 1px solid var(--linea); background: none; text-align: left; cursor: pointer; font-size: 16px; }
+.fila-cita b { font-weight: 500; }
+.fila-cita small { font-size: 14px; color: var(--tinta-3); }
+.recuerdo { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border: none; border-top: 1px solid var(--linea); background: none; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.recuerdo span { font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1.25; }
+.recuerdo small { font-size: 14px; color: var(--tinta-3); }
+.entrada.alta { height: auto; padding: 12px 14px; resize: vertical; }
+.para-vosotros { border-top: 1px solid var(--linea); padding-top: 6px; }
+.para-vosotros summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; }
+.para-vosotros p { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: var(--tinta-2); }
+.dudas { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 16px; }
+
 /* ——— Resumen para el pediatra ——— */
 .datos-clave { display: flex; gap: 24px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
 .datos-clave div { display: flex; flex-direction: column; gap: 2px; }
