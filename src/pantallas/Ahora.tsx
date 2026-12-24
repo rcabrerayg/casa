@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Member } from '../lib/supabase'
 import {
-  TZ, cadaSaca, cargar, conPendientes, edad, enCurso, escuchar, hace, hora, minutos, proxima, queFue, vaciarCola, SACAR_CADA_MIN,
+  TZ, cargar, conPendientes, edad, escuchar, hace, hora, proxima, queFue, vaciarCola,
   type BabyEvent, type Person,
 } from '../lib/bebe'
 import { mensajes } from '../lib/animo'
@@ -50,7 +50,6 @@ export default function Ahora({ member, bebe, mama, onAjustes, onBebe, onComida 
   // Lo que se acaba de marcar como comido: se queda un momento para votar.
   const [recien, setRecien] = useState<Pendiente | null>(null)
   const [compra, setCompra] = useState<Linea[]>([])
-  const [cada, setCada] = useState(SACAR_CADA_MIN)
   const c = cabecera(ahora)
   const momento = c.hora < 16 ? 'almuerzo' : 'cena'
 
@@ -79,7 +78,6 @@ export default function Ahora({ member, bebe, mama, onAjustes, onBebe, onComida 
   useEffect(() => {
     void cargarBebe()
     void cargarCompra()
-    void cadaSaca(member.household_id).then(setCada)
     const pararBebe = escuchar(bebe.id, () => void cargarBebe(), 'ahora')
     const pararLista = escucharLista(member.household_id, () => void cargarCompra(), 'ahora')
     const visible = () => document.visibilityState === 'visible' && void cargarBebe()
@@ -118,10 +116,7 @@ export default function Ahora({ member, bebe, mama, onAjustes, onBebe, onComida 
 
   const tomas = eventos.filter((e) => e.kind === 'toma')
   const ultima = tomas[0]
-  const actual = enCurso(ultima, ahora) ? ultima : undefined
   const prox = proxima(tomas, ahora)
-  const ultimaExt = eventos.find((e) => e.kind === 'extraccion')
-  const tocaSacar = !!ultimaExt && minutos(ultimaExt.at, ahora) >= cada
   const esMama = member.rol === 'mama'
   const animo = useMemo(
     () => mensajes({ esMama, mama, bebe: bebe.name, birthAt: bebe.birth_at, eventos, ahora })[0],
@@ -149,39 +144,22 @@ export default function Ahora({ member, bebe, mama, onAjustes, onBebe, onComida 
       <section className="tarjeta-noche" aria-label={bebe.name}>
         <div className="cabecera" style={{ minHeight: 0, alignItems: 'baseline' }}>
           <span className="ceja">{bebe.name}{bebe.birth_at ? ` · ${edad(bebe.birth_at, ahora)}` : ''}</span>
-          {prox && !actual && <span style={{ fontSize: 14, color: '#A3A3AB' }}>{Date.parse(prox) > ahora ? 'próxima hacia las' : 'ya le toca, desde las'} {hora(prox)}</span>}
+          {prox && <span style={{ fontSize: 14, color: '#A3A3AB' }}>{Date.parse(prox) > ahora ? 'próxima hacia las' : 'ya le toca, desde las'} {hora(prox)}</span>}
         </div>
         <div className="ahora-toma">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span className="gran-numero">{actual ? `${minutos(actual.at, ahora)} min` : ultima ? hace(ultima.at, ahora) : '—'}</span>
+            <span className="gran-numero">{ultima ? hace(ultima.at, ahora) : '—'}</span>
             <span style={{ fontSize: 15, color: '#CFCFD4' }}>
-              {actual ? 'dando el pecho ahora' : ultima ? 'desde la última toma' : cargado ? 'aún no hay tomas apuntadas' : 'cargando…'}
+              {ultima ? 'desde la última toma' : cargado ? 'aún no hay tomas apuntadas' : 'cargando…'}
             </span>
           </div>
-          {ultima && !actual && <span className="ahora-que">{queFue(ultima)}</span>}
+          {ultima && <span className="ahora-que">{queFue(ultima)}</span>}
         </div>
-        {actual ? (
-          <button className="boton senal grande" onClick={() => onBebe(null)}>Ver la toma en curso</button>
-        ) : (
-          <div className="dos">
-            <button className="boton senal grande" onClick={() => onBebe('comer')}>Apuntar toma</button>
-            <button className="boton secundario grande" onClick={() => onBebe('panal')}>Pañal</button>
-          </div>
-        )}
+        <div className="dos">
+          <button className="boton senal grande" onClick={() => onBebe('comer')}>Biberón</button>
+          <button className="boton secundario grande" onClick={() => onBebe('panal')}>Pañal</button>
+        </div>
       </section>
-
-      {tocaSacar && (
-        <button className="tarjeta con-flecha" onClick={() => onBebe('saca')}>
-          <span className="cuadro" aria-hidden="true" />
-          <span className="cuerpo">
-            <span style={{ fontWeight: 500 }}>
-              {esMama ? 'Tu sacaleches' : `Sacaleches de ${mama}`} · <span style={{ whiteSpace: 'nowrap' }}>hace {hace(ultimaExt!.at, ahora)}</span>
-            </span>
-            <span className="detalle">{esMama ? 'Cuando puedas, sin prisa.' : 'Buen momento para prepararle el sacaleches y agua.'}</span>
-          </span>
-          <IcoFlecha />
-        </button>
-      )}
 
       {animo && <p className="animo-frase">{animo.texto}</p>}
 
